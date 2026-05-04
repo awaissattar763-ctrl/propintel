@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PropIntel AI — International Real Estate Intelligence</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#050508;--bg2:#0a0a12;--bg3:#111120;--bg4:#1a1a2e;
+  --gold:#d4a017;--gold-l:#f5d98b;--gold-p:#e8c45a;
+  --em:#4ade80;--red:#f87171;--blue:#60a5fa;
+  --t:#dee2e6;--sub:#adb5bd;--mut:#6c757d;
+  --bd:rgba(212,160,23,0.12);--bdh:rgba(212,160,23,0.35);
+}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--t);overflow-x:hidden;line-height:1.6}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:var(--bg2)}::-webkit-scrollbar-thumb{background:rgba(212,160,23,0.3);border-radius:3px}
+
+/* LAYOUT */
+.app{display:flex;flex-direction:column;height:100vh;overflow:hidden;background:radial-gradient(ellipse at top left,#0d0d1f 0%,#050508 60%)}
+.grid-bg{position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(rgba(212,160,23,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(212,160,23,0.03) 1px,transparent 1px);background-size:60px 60px;z-index:0}
+
+/* HEADER */
+.hdr{flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:0 20px;height:58px;background:rgba(10,10,18,0.92);backdrop-filter:blur(24px);border-bottom:1px solid var(--bd);z-index:100;position:relative}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo-icon{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--gold-l),var(--gold));display:flex;align-items:center;justify-content:center;font-size:17px;box-shadow:0 4px 16px rgba(212,160,23,0.3)}
+.logo-name{font-family:'Cormorant Garamond',serif;font-size:19px;font-weight:700;background:linear-gradient(135deg,var(--gold-l),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.logo-sub{font-size:9px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+.hdr-nav{display:flex;align-items:center;gap:3px;overflow-x:auto}
+.tab{display:flex;align-items:center;gap:5px;padding:6px 12px;border-radius:10px;border:1px solid transparent;background:transparent;color:var(--mut);font-size:11.5px;font-weight:500;cursor:pointer;transition:all .2s;font-family:'DM Sans',sans-serif;white-space:nowrap;flex-shrink:0}
+.tab:hover{color:var(--sub);background:rgba(212,160,23,0.04)}
+.tab.on{background:rgba(212,160,23,0.12);border-color:rgba(212,160,23,0.35);color:var(--gold)}
+.tab .cnt{width:15px;height:15px;border-radius:50%;background:var(--gold);color:#000;font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.hdr-r{display:flex;align-items:center;gap:7px;flex-shrink:0}
+.live-b{display:flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;background:rgba(74,222,128,0.08);border:1px solid rgba(74,222,128,0.2);font-size:10px;color:var(--em);font-weight:600}
+.live-d{width:6px;height:6px;border-radius:50%;background:var(--em);animation:blink 1.5s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.icon-btn{width:32px;height:32px;border-radius:9px;border:1px solid var(--bd);background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--mut);transition:all .2s;font-size:15px}
+.icon-btn:hover{border-color:var(--bdh);color:var(--gold)}
+
+/* LOGIN SCREEN */
+.login-screen{position:fixed;inset:0;z-index:500;display:flex;align-items:center;justify-content:center;padding:16px;background:radial-gradient(ellipse at top left,#0d0d1f 0%,#050508 60%)}
+.login-box{width:100%;max-width:420px}
+.login-logo{text-align:center;margin-bottom:28px}
+.login-icon{display:inline-flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:18px;background:linear-gradient(135deg,var(--gold-l),var(--gold));font-size:26px;margin-bottom:12px;box-shadow:0 8px 24px rgba(212,160,23,0.3)}
+.login-title{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:700;background:linear-gradient(135deg,var(--gold-l),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.login-sub{font-size:12px;color:var(--mut);margin-top:4px}
+.demo-btns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px;padding:14px;border-radius:16px;background:rgba(212,160,23,0.05);border:1px solid rgba(212,160,23,0.15)}
+.demo-label{text-align:center;font-size:10px;font-weight:600;color:var(--gold);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px;grid-column:1/-1}
+.demo-btn{padding:8px;border-radius:10px;border:1px solid;background:transparent;font-size:11px;font-weight:600;cursor:pointer;transition:all .15s;font-family:'DM Sans',sans-serif}
+.demo-btn:hover{opacity:.8;transform:translateY(-1px)}
+.card{background:var(--bg3);border:1px solid var(--bd);border-radius:18px;padding:28px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:11px;color:var(--sub);margin-bottom:5px;font-weight:500}
+.inp{width:100%;background:var(--bg2);border:1px solid rgba(212,160,23,0.2);color:var(--t);border-radius:10px;padding:10px 14px;font-size:13px;outline:none;font-family:'DM Sans',sans-serif;transition:border-color .2s}
+.inp:focus{border-color:rgba(212,160,23,0.5)}
+.btn-gold{width:100%;padding:12px;border:none;border-radius:11px;background:linear-gradient(135deg,var(--gold-l),var(--gold));color:#000;font-weight:700;font-size:14px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:6px}
+.btn-gold:hover{opacity:.9;transform:translateY(-1px)}
+.login-footer{text-align:center;font-size:12px;color:var(--mut);margin-top:14px}
+.login-footer a{color:var(--gold);cursor:pointer}
+
+/* TICKER */
+.ticker-wrap{flex-shrink:0;overflow:hidden;padding:6px 0;background:rgba(10,10,18,0.5);border-bottom:1px solid var(--bd);position:relative;z-index:1}
+.ticker-track{display:flex;animation:ticker 35s linear infinite;width:max-content}
+.ticker-item{display:inline-flex;align-items:center;gap:8px;padding:0 22px;border-right:1px solid var(--bd);font-size:11px;white-space:nowrap}
+@keyframes ticker{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+/* MAIN */
+.main{display:flex;flex:1;min-height:0;position:relative;z-index:1}
+
+/* SIDEBAR */
+.sidebar{width:320px;flex-shrink:0;display:flex;flex-direction:column;gap:12px;padding:14px;overflow-y:auto;border-right:1px solid var(--bd)}
+.s-card{background:var(--bg3);border:1px solid var(--bd);border-radius:14px;overflow:hidden}
+.s-hdr{padding:12px 14px;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:600;color:var(--sub)}
+.stats-g{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat-t{background:var(--bg3);border:1px solid var(--bd);border-radius:12px;padding:12px;text-align:center;transition:all .25s;cursor:default}
+.stat-t:hover{border-color:var(--bdh);transform:translateY(-2px)}
+.stat-v{font-size:18px;font-weight:700;color:var(--gold)}
+.stat-l{font-size:10px;color:var(--mut);margin-top:2px}
+.mkt-list{padding:6px;max-height:240px;overflow-y:auto}
+.mkt-row{display:flex;align-items:center;justify-content:space-between;padding:8px 9px;border-radius:10px;cursor:default;transition:background .15s}
+.mkt-row:hover{background:rgba(212,160,23,0.04)}
+
+/* ROI CALC */
+.roi-tog{width:100%;display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:none;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;transition:background .15s}
+.roi-tog:hover{background:rgba(212,160,23,0.04)}
+.roi-ico{width:32px;height:32px;border-radius:9px;background:rgba(212,160,23,0.12);display:flex;align-items:center;justify-content:center;font-size:15px}
+.roi-body{padding:0 12px 12px;border-top:1px solid var(--bd);display:none}
+.roi-body.open{display:block}
+.roi-g{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px}
+.roi-f label{display:block;font-size:10px;color:var(--mut);margin-bottom:3px}
+.roi-inp{width:100%;background:var(--bg2);border:1px solid rgba(212,160,23,0.18);color:var(--t);border-radius:8px;padding:6px 9px;font-size:11px;outline:none;font-family:'DM Sans',sans-serif;transition:border-color .2s}
+.roi-inp:focus{border-color:rgba(212,160,23,0.45)}
+.roi-res{margin-top:10px;display:none}
+.roi-res.show{display:block}
+.roi-rg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.res-t{background:var(--bg2);border:1px solid var(--bd);border-radius:9px;padding:9px}
+.res-l{font-size:9px;color:var(--mut)}
+.res-g{font-size:13px;font-weight:700;color:var(--em);margin-top:2px}
+.res-b{font-size:13px;font-weight:700;color:var(--red);margin-top:2px}
+.res-gold{font-size:13px;font-weight:700;color:var(--gold);margin-top:2px}
+
+/* PANEL */
+.panel{flex:1;display:none;flex-direction:column;min-height:0;min-width:0}
+.panel.on{display:flex}
+
+/* CHAT */
+.msgs{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:16px}
+.msg-row{display:flex;gap:10px;animation:fadeUp .3s ease both}
+.msg-row.user{flex-direction:row-reverse}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.msg-av{width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14px}
+.msg-av.ai{background:var(--bg3);border:1px solid rgba(212,160,23,0.2)}
+.msg-av.user{background:rgba(212,160,23,0.15);border:1px solid rgba(212,160,23,0.3)}
+.msg-body{max-width:82%;display:flex;flex-direction:column;gap:3px}
+.msg-row.user .msg-body{align-items:flex-end}
+.bubble{padding:12px 15px;border-radius:16px;font-size:13px;line-height:1.7}
+.bubble.ai{background:var(--bg3);border:1px solid rgba(212,160,23,0.1);border-top-left-radius:3px;color:var(--t)}
+.bubble.user{background:rgba(212,160,23,0.1);border:1px solid rgba(212,160,23,0.22);border-top-right-radius:3px}
+.bubble h1,.bubble h2,.bubble h3{font-family:'Cormorant Garamond',serif;color:var(--gold-p);margin:.6em 0 .25em}
+.bubble h1{font-size:1.1em}.bubble h2{font-size:1em}.bubble h3{font-size:.95em}
+.bubble strong{color:var(--gold-l)}
+.bubble code{background:rgba(212,160,23,0.1);padding:1px 5px;border-radius:4px;font-family:'JetBrains Mono',monospace;font-size:.82em;color:var(--gold-p)}
+.bubble ul{margin:.4em 0 .4em .8em}
+.bubble li{margin:.2em 0}
+.msg-time{font-size:10px;color:var(--mut);padding:0 3px}
+.typing{display:flex;gap:4px;align-items:center;padding:12px 15px}
+.td{width:6px;height:6px;border-radius:50%;background:var(--gold);animation:tb 1.2s ease-in-out infinite}
+.td:nth-child(2){animation-delay:.2s}.td:nth-child(3){animation-delay:.4s}
+@keyframes tb{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-7px);opacity:1}}
+
+/* PROMPTS */
+.prompts{padding:0 14px 8px}
+.cats{display:flex;gap:5px;overflow-x:auto;padding-bottom:7px;scrollbar-width:none}
+.cats::-webkit-scrollbar{display:none}
+.cat{flex-shrink:0;padding:3px 11px;border-radius:20px;border:1px solid transparent;font-size:10.5px;cursor:pointer;transition:all .15s;font-family:'DM Sans',sans-serif;white-space:nowrap}
+.cat.on{background:rgba(212,160,23,0.12);border-color:rgba(212,160,23,0.35);color:var(--gold)}
+.cat:not(.on){border-color:var(--bd);color:var(--mut)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex-shrink:0;display:flex;align-items:center;gap:5px;padding:6px 12px;border-radius:10px;border:1px solid var(--bd);background:rgba(17,17,32,.7);color:var(--sub);font-size:11px;cursor:pointer;transition:all .15s;white-space:nowrap;font-family:'DM Sans',sans-serif}
+.chip:hover{border-color:rgba(212,160,23,0.3);color:var(--t);background:rgba(212,160,23,.04)}
+
+/* INPUT */
+.inp-area{padding:0 14px 14px}
+.inp-card{background:var(--bg3);border:1px solid rgba(212,160,23,.2);border-radius:14px;padding:11px;box-shadow:0 0 40px rgba(212,160,23,.06);transition:border-color .2s}
+.inp-card:focus-within{border-color:rgba(212,160,23,.4)}
+.inp-row{display:flex;gap:7px;align-items:flex-end}
+.chat-ta{flex:1;background:transparent;border:none;outline:none;color:var(--t);font-family:'DM Sans',sans-serif;font-size:13px;resize:none;line-height:1.6;min-height:40px;max-height:110px;overflow-y:auto}
+.chat-ta::placeholder{color:var(--mut)}
+.act-btns{display:flex;gap:6px;flex-shrink:0}
+.act-btn{width:36px;height:36px;border-radius:10px;border:1px solid var(--bd);background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:15px;color:var(--mut);transition:all .15s}
+.act-btn:hover{border-color:var(--bdh);color:var(--sub)}
+.send-btn{width:36px;height:36px;border-radius:10px;border:none;background:linear-gradient(135deg,var(--gold-l),var(--gold));display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;transition:all .15s}
+.send-btn:hover{opacity:.9;transform:scale(1.05)}
+.send-btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.inp-footer{text-align:center;font-size:10.5px;color:var(--mut);margin-top:7px}
+
+/* GROQ KEY BANNER */
+.key-banner{margin:12px 14px 0;padding:12px 16px;border-radius:12px;background:rgba(212,160,23,0.07);border:1px solid rgba(212,160,23,0.2);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.key-text{font-size:12px;color:var(--sub)}
+.key-text span{color:var(--gold);font-weight:600}
+.key-btn{padding:6px 14px;border-radius:8px;border:none;background:linear-gradient(135deg,var(--gold-l),var(--gold));color:#000;font-size:11px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;flex-shrink:0}
+
+/* SEARCH */
+.srch-hdr{padding:14px;border-bottom:1px solid var(--bd);background:var(--bg2);flex-shrink:0}
+.srch-bar{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.srch-wrap{position:relative;flex:1;min-width:180px}
+.srch-ico{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--gold);font-size:13px}
+.srch-inp{width:100%;background:var(--bg3);border:1px solid rgba(212,160,23,.18);color:var(--t);border-radius:10px;padding:8px 11px 8px 32px;font-size:12px;outline:none;font-family:'DM Sans',sans-serif;transition:border-color .2s}
+.srch-inp:focus{border-color:rgba(212,160,23,.45)}
+.sel{background:var(--bg3);border:1px solid rgba(212,160,23,.18);color:var(--sub);border-radius:10px;padding:8px 11px;font-size:11px;outline:none;font-family:'DM Sans',sans-serif;cursor:pointer}
+.props-grid{flex:1;overflow-y:auto;padding:14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px;align-content:start}
+.prop-card{background:var(--bg3);border:1px solid var(--bd);border-radius:16px;overflow:hidden;transition:all .25s;cursor:pointer}
+.prop-card:hover{border-color:var(--bdh);transform:translateY(-3px);box-shadow:0 10px 36px rgba(212,160,23,.08)}
+.prop-img-w{position:relative;height:160px;overflow:hidden}
+.prop-img{width:100%;height:100%;object-fit:cover;transition:transform .4s}
+.prop-card:hover .prop-img{transform:scale(1.06)}
+.prop-ov{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.55),transparent)}
+.prop-bgs{position:absolute;top:8px;left:8px;display:flex;gap:4px}
+.pbg{font-size:9px;font-weight:700;padding:2px 8px;border-radius:20px;text-transform:capitalize}
+.pbg-ap{background:rgba(96,165,250,.2);color:#60a5fa}
+.pbg-vi{background:rgba(167,139,250,.2);color:#a78bfa}
+.pbg-of{background:rgba(251,146,60,.2);color:#fb923c}
+.pbg-pl{background:rgba(74,222,128,.2);color:#4ade80}
+.pbg-buy{background:rgba(74,222,128,.2);color:#4ade80}
+.pbg-rent{background:rgba(96,165,250,.2);color:#60a5fa}
+.yld-b{position:absolute;bottom:8px;right:8px;background:rgba(74,222,128,.85);color:#000;font-size:9px;font-weight:700;padding:2px 7px;border-radius:6px}
+.cmp-btn{position:absolute;top:8px;right:8px;width:26px;height:26px;border-radius:8px;background:rgba(0,0,0,.5);border:none;color:#fff;cursor:pointer;font-size:12px;display:flex;align-items:center;justify-content:center;transition:background .15s}
+.cmp-btn:hover,.cmp-btn.sel{background:#3b82f6}
+.prop-body{padding:13px}
+.prop-title{font-size:12.5px;font-weight:600;color:var(--t);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prop-loc{font-size:10px;color:var(--mut);margin-top:2px}
+.prop-stats{display:flex;gap:10px;margin:8px 0;font-size:11px;color:var(--sub)}
+.prop-tags{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px}
+.prop-tag{font-size:9px;padding:2px 7px;border-radius:20px;background:rgba(212,160,23,.07);color:var(--mut)}
+.prop-foot{display:flex;align-items:flex-end;justify-content:space-between;padding-top:9px;border-top:1px solid rgba(212,160,23,.07)}
+.prop-price{font-size:15px;font-weight:700;color:var(--gold)}
+.prop-ppsf{font-size:9px;color:var(--mut);margin-top:1px}
+.call-btn{display:flex;align-items:center;gap:4px;padding:6px 12px;border-radius:9px;border:none;background:rgba(212,160,23,.1);color:var(--gold);font-size:10.5px;font-weight:600;cursor:pointer;transition:all .15s;font-family:'DM Sans',sans-serif}
+.call-btn:hover{background:var(--gold);color:#000}
+
+/* COMPARE */
+.cmp-area{flex:1;overflow:auto;padding:14px}
+.cmp-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;height:60%;text-align:center;gap:10px}
+.cmp-tbl{overflow-x:auto}
+table.ct{border-collapse:collapse;min-width:500px;width:100%}
+table.ct th,table.ct td{padding:10px 14px;border:1px solid var(--bd);font-size:12px;vertical-align:middle}
+table.ct th{background:var(--bg2);font-weight:600;font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}
+table.ct td{background:var(--bg3);color:var(--sub)}
+table.ct tr:nth-child(even) td{background:var(--bg2)}
+.cmp-pimg{width:100%;height:70px;object-fit:cover;border-radius:8px;margin-bottom:6px}
+.cmp-pname{font-size:10px;font-weight:600;color:var(--t);line-height:1.3}
+.rm-cmp{display:block;margin-top:5px;padding:2px 0;font-size:9px;color:var(--red);background:none;border:none;cursor:pointer;font-family:'DM Sans',sans-serif}
+.best{color:var(--em);font-weight:700}
+.gval{color:var(--gold);font-weight:600}
+
+/* ANALYTICS */
+.anl-area{flex:1;overflow-y:auto;padding:14px;display:grid;grid-template-columns:1fr 1fr;gap:14px;align-content:start}
+.kpi-row{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.kpi{background:var(--bg3);border:1px solid var(--bd);border-radius:14px;padding:14px;text-align:center}
+.kpi-v{font-size:19px;font-weight:700;color:var(--gold)}
+.kpi-l{font-size:10px;color:var(--mut);margin-top:2px}
+.kpi-s{font-size:10px;font-weight:600;margin-top:3px}
+.chart-card{background:var(--bg3);border:1px solid var(--bd);border-radius:16px;padding:18px}
+.chart-card.full{grid-column:1/-1}
+.chart-title{font-size:12px;font-weight:600;color:var(--sub);margin-bottom:14px}
+
+/* CRM */
+.crm-area{flex:1;overflow-y:auto;padding:14px}
+.crm-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.crm-s{background:var(--bg3);border:1px solid var(--bd);border-radius:14px;padding:14px;text-align:center}
+.crm-si{font-size:22px;margin-bottom:5px}
+.crm-sv{font-size:19px;font-weight:700}
+.crm-sl{font-size:10px;color:var(--mut);margin-top:2px}
+.crm-tool{display:flex;gap:7px;margin-bottom:12px;align-items:center;flex-wrap:wrap}
+.add-btn{display:flex;align-items:center;gap:5px;padding:8px 16px;border:none;border-radius:10px;background:linear-gradient(135deg,var(--gold-l),var(--gold));color:#000;font-size:12px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;margin-left:auto}
+.lead-tbl{background:var(--bg3);border:1px solid var(--bd);border-radius:14px;overflow:hidden}
+.lead-tbl table{width:100%;border-collapse:collapse}
+.lead-tbl th{padding:10px 14px;text-align:left;font-size:9.5px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;background:var(--bg2);border-bottom:1px solid var(--bd)}
+.lead-tbl td{padding:10px 14px;font-size:11.5px;border-bottom:1px solid rgba(212,160,23,.05);vertical-align:middle}
+.lead-tbl tr:last-child td{border-bottom:none}
+.lead-tbl tr:hover td{background:rgba(212,160,23,.02)}
+.sbg{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:10px;font-weight:600}
+.s-new{background:rgba(96,165,250,.12);color:#60a5fa}
+.s-con{background:rgba(167,139,250,.12);color:#a78bfa}
+.s-qua{background:rgba(212,160,23,.12);color:var(--gold)}
+.s-neg{background:rgba(251,146,60,.12);color:#fb923c}
+.s-clo{background:rgba(74,222,128,.12);color:var(--em)}
+.s-los{background:rgba(248,113,113,.12);color:var(--red)}
+
+/* SAVED */
+.saved-area{flex:1;overflow-y:auto;padding:14px}
+.saved-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;height:60%;text-align:center;gap:10px}
+.saved-card{background:var(--bg3);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;transition:all .2s}
+.saved-card:hover{border-color:var(--bdh);transform:translateY(-1px)}
+
+/* MODAL */
+.modal-ov{display:none;position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.75);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:14px}
+.modal-ov.open{display:flex}
+.modal{background:var(--bg3);border:1px solid var(--bd);border-radius:18px;padding:22px;width:100%;max-width:480px;max-height:90vh;overflow-y:auto;animation:min .25s ease}
+@keyframes min{from{opacity:0;transform:scale(.95) translateY(10px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.modal-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.modal-title{font-size:15px;font-weight:600;color:var(--t)}
+.modal-x{background:none;border:none;color:var(--mut);cursor:pointer;font-size:18px;transition:color .15s}
+.modal-x:hover{color:var(--t)}
+.form-g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form-f{display:flex;flex-direction:column;gap:4px}
+.form-f.full{grid-column:1/-1}
+.form-l{font-size:10.5px;color:var(--mut);font-weight:500}
+.form-i{background:var(--bg2);border:1px solid rgba(212,160,23,.18);color:var(--t);border-radius:9px;padding:8px 11px;font-size:12px;outline:none;font-family:'DM Sans',sans-serif;transition:border-color .2s}
+.form-i:focus{border-color:rgba(212,160,23,.45)}
+.form-ta{resize:none;min-height:65px}
+.modal-acts{display:flex;gap:7px;justify-content:flex-end;margin-top:18px}
+.btn-cancel{padding:8px 16px;border-radius:9px;border:1px solid var(--bd);background:transparent;color:var(--mut);font-size:12px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .15s}
+.btn-cancel:hover{color:var(--sub);border-color:var(--bdh)}
+.btn-ok{padding:8px 18px;border-radius:9px;border:none;background:linear-gradient(135deg,var(--gold-l),var(--gold));color:#000;font-size:12px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;display:flex;align-items:center;gap:5px}
+
+/* AGENT TEAM */
+.agents-area{flex:1;overflow-y:auto;padding:14px}
+.agents-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-top:14px}
+.agent-card{background:var(--bg3);border:1px solid var(--bd);border-radius:16px;padding:18px;transition:all .25s}
+.agent-card:hover{border-color:var(--bdh);transform:translateY(-2px)}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+  .sidebar{display:none}
+  .anl-area{grid-template-columns:1fr}
+  .kpi-row{grid-template-columns:1fr 1fr}
+  .crm-stats{grid-template-columns:1fr 1fr}
+  .hdr-nav{display:none}
+  .mob-nav{display:flex!important}
+}
+.mob-nav{display:none;overflow-x:auto;gap:5px;padding:7px 14px;border-bottom:1px solid var(--bd);background:var(--bg2);flex-shrink:0;z-index:1;position:relative}
+
+/* LIGHT THEME */
+body.light{--bg:#f1f5f9;--bg2:#e9ecef;--bg3:#ffffff;--bg4:#f8f9fa;--t:#111827;--sub:#374151;--mut:#9ca3af;--bd:rgba(0,0,0,0.08);--bdh:rgba(212,160,23,0.5)}
+body.light .app{background:#f1f5f9}
+</style>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div class="login-screen" id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">
+      <div class="login-icon">🏛</div>
+      <div class="login-title">PropIntel AI</div>
+      <div class="login-sub">International Real Estate Intelligence</div>
+    </div>
+    <div class="demo-btns">
+      <div class="demo-label">⚡ Quick Demo Access</div>
+      <button class="demo-btn" style="border-color:rgba(74,222,128,.4);color:#4ade80;background:rgba(74,222,128,.08)" onclick="quickLogin('demo@propintel.ai','agency','Demo Agency')">🏢 Agency</button>
+      <button class="demo-btn" style="border-color:rgba(212,160,23,.4);color:#d4a017;background:rgba(212,160,23,.08)" onclick="quickLogin('pro@propintel.ai','pro','')">⭐ Pro</button>
+      <button class="demo-btn" style="border-color:rgba(108,117,125,.4);color:#6c757d;background:rgba(108,117,125,.08)" onclick="quickLogin('free@propintel.ai','free','')">🆓 Free</button>
+    </div>
+    <div class="card">
+      <div class="field"><label>Email</label><input class="inp" id="l-email" value="demo@propintel.ai" type="email"></div>
+      <div class="field"><label>Password</label><input class="inp" id="l-pass" value="demo123" type="password"></div>
+      <button class="btn-gold" onclick="doLogin()">🚀 Sign In</button>
+      <div class="login-footer">No account? <a onclick="showSignup()">Sign up free</a> &nbsp;·&nbsp; Any password works in demo</div>
+    </div>
+  </div>
+</div>
+
+<!-- SIGNUP MODAL -->
+<div class="modal-ov" id="signup-modal">
+  <div class="modal" style="max-width:380px">
+    <div class="modal-hdr"><span class="modal-title">Create Account</span><button class="modal-x" onclick="closeModal('signup-modal')">×</button></div>
+    <div class="field"><label class="form-l">Full Name</label><input class="form-i" id="su-name" placeholder="Your Name" style="width:100%"></div>
+    <div class="field"><label class="form-l">Email</label><input class="form-i" id="su-email" type="email" placeholder="you@example.com" style="width:100%"></div>
+    <div class="field"><label class="form-l">Password</label><input class="form-i" id="su-pass" type="password" placeholder="••••••••" style="width:100%"></div>
+    <div class="field"><label class="form-l">Plan</label>
+      <select class="form-i" id="su-plan" style="width:100%">
+        <option value="free">Free — $0</option>
+        <option value="pro" selected>Pro — $49/mo</option>
+        <option value="agency">Agency — $99/mo</option>
+      </select>
+    </div>
+    <div class="modal-acts"><button class="btn-cancel" onclick="closeModal('signup-modal')">Cancel</button><button class="btn-ok" onclick="doSignup()">✓ Create Account</button></div>
+  </div>
+</div>
+
+<div class="app" id="app" style="display:none">
+<div class="grid-bg"></div>
+
+<!-- HEADER -->
+<header class="hdr">
+  <a class="logo" href="#">
+    <div class="logo-icon">🏛</div>
+    <div><div class="logo-name">PropIntel AI</div><div class="logo-sub">Real Estate Intelligence</div></div>
+  </a>
+  <nav class="hdr-nav">
+    <button class="tab on" onclick="switchTab('chat',this)">💬 AI Agent</button>
+    <button class="tab" onclick="switchTab('search',this)">🔍 Properties</button>
+    <button class="tab" onclick="switchTab('compare',this)">⚖️ Compare <span class="cnt" id="cmp-cnt" style="display:none">0</span></button>
+    <button class="tab" onclick="switchTab('analytics',this)">📊 Analytics</button>
+    <button class="tab" onclick="switchTab('crm',this)" id="crm-tab">📋 CRM</button>
+    <button class="tab" onclick="switchTab('agents',this)" id="agents-tab">👥 Team</button>
+    <button class="tab" onclick="switchTab('saved',this)">💾 Saved <span class="cnt" id="saved-cnt" style="display:none">0</span></button>
+  </nav>
+  <div class="hdr-r">
+    <div class="live-b"><span class="live-d"></span>Live</div>
+    <span id="plan-badge" style="font-size:10px;padding:3px 9px;border-radius:20px;font-weight:700"></span>
+    <span id="user-name" style="font-size:11px;color:var(--mut)"></span>
+    <button class="icon-btn" onclick="toggleTheme()" id="theme-btn">☀️</button>
+    <button class="icon-btn" onclick="doLogout()" title="Logout">🚪</button>
+  </div>
+</header>
+
+<!-- MOBILE NAV -->
+<div class="mob-nav" id="mob-nav">
+  <button class="tab on" onclick="switchTab('chat',this)">💬 Chat</button>
+  <button class="tab" onclick="switchTab('search',this)">🔍 Search</button>
+  <button class="tab" onclick="switchTab('compare',this)">⚖️ Compare</button>
+  <button class="tab" onclick="switchTab('analytics',this)">📊 Analytics</button>
+  <button class="tab" onclick="switchTab('crm',this)">📋 CRM</button>
+  <button class="tab" onclick="switchTab('agents',this)">👥 Team</button>
+  <button class="tab" onclick="switchTab('saved',this)">💾 Saved</button>
+</div>
+
+<!-- TICKER -->
+<div class="ticker-wrap"><div class="ticker-track" id="ticker"></div></div>
+
+<!-- MAIN -->
+<div class="main">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="stats-g">
+    <div class="stat-t"><div style="font-size:18px">🌍</div><div class="stat-v">50+</div><div class="stat-l">Countries</div></div>
+    <div class="stat-t"><div style="font-size:18px">📊</div><div class="stat-v">12</div><div class="stat-l">Frameworks</div></div>
+    <div class="stat-t"><div style="font-size:18px">💹</div><div class="stat-v">25+</div><div class="stat-l">Metrics</div></div>
+    <div class="stat-t"><div style="font-size:18px">🎯</div><div class="stat-v">98%</div><div class="stat-l">Accuracy</div></div>
+  </div>
+  <div class="s-card">
+    <div class="s-hdr">Global Markets <span class="live-b" style="font-size:9px;padding:2px 7px"><span class="live-d"></span>Live</span></div>
+    <div class="mkt-list" id="mkt-list"></div>
+  </div>
+  <div class="s-card">
+    <button class="roi-tog" onclick="toggleROI()">
+      <div style="display:flex;align-items:center;gap:9px"><div class="roi-ico">🧮</div><div><div style="font-size:12px;font-weight:600;color:var(--sub)">ROI Calculator</div><div style="font-size:10px;color:var(--mut)">Investment analysis</div></div></div>
+      <span id="roi-chev" style="color:var(--gold);font-size:13px;transition:transform .25s">▾</span>
+    </button>
+    <div class="roi-body" id="roi-body">
+      <div class="roi-g">
+        <div class="roi-f"><label>Price ($)</label><input class="roi-inp" id="rp" type="number" value="500000"></div>
+        <div class="roi-f"><label>Monthly Rent ($)</label><input class="roi-inp" id="rr" type="number" value="2500"></div>
+        <div class="roi-f"><label>Down Payment %</label><input class="roi-inp" id="rd" type="number" value="20"></div>
+        <div class="roi-f"><label>Interest Rate %</label><input class="roi-inp" id="ri" type="number" value="6.5"></div>
+        <div class="roi-f"><label>Loan Term (yr)</label><input class="roi-inp" id="rt" type="number" value="25"></div>
+        <div class="roi-f"><label>Expenses %</label><input class="roi-inp" id="re" type="number" value="25"></div>
+        <div class="roi-f"><label>Appreciation %</label><input class="roi-inp" id="ra" type="number" value="5"></div>
+        <div class="roi-f"><label>Holding (yr)</label><input class="roi-inp" id="rh" type="number" value="5"></div>
+      </div>
+      <button class="btn-gold" onclick="calcROI()" style="margin-top:10px;font-size:12px;padding:9px">📈 Calculate Returns</button>
+      <div class="roi-res" id="roi-res">
+        <div class="roi-rg">
+          <div class="res-t"><div class="res-l">Gross Yield</div><div id="rgy" class="res-g">—</div></div>
+          <div class="res-t"><div class="res-l">Net Yield</div><div id="rny" class="res-g">—</div></div>
+          <div class="res-t"><div class="res-l">Cap Rate</div><div id="rcap" class="res-g">—</div></div>
+          <div class="res-t"><div class="res-l">Cash-on-Cash</div><div id="rcoc" class="res-g">—</div></div>
+        </div>
+        <div class="res-t" style="margin-top:7px">
+          <div style="display:flex;justify-content:space-between">
+            <div><div class="res-l">Monthly Cash Flow</div><div id="rcf" class="res-gold">—</div></div>
+            <div style="text-align:right"><div class="res-l">Total ROI</div><div id="rroi" class="res-g">—</div></div>
+          </div>
+          <div style="margin-top:7px"><div class="res-l">Future Value</div><div id="rfv" class="res-gold">—</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="s-card" style="padding:14px">
+    <div style="font-size:10px;font-weight:700;color:var(--gold);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px">Why PropIntel AI</div>
+    <div style="display:flex;flex-direction:column;gap:9px">
+      <div style="display:flex;gap:9px;align-items:flex-start"><div style="width:26px;height:26px;border-radius:8px;background:rgba(212,160,23,0.1);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:13px">🌍</div><div><div style="font-size:11px;font-weight:600;color:var(--sub)">Global Coverage</div><div style="font-size:10px;color:var(--mut)">50+ countries, real-time</div></div></div>
+      <div style="display:flex;gap:9px;align-items:flex-start"><div style="width:26px;height:26px;border-radius:8px;background:rgba(212,160,23,0.1);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:13px">⚡</div><div><div style="font-size:11px;font-weight:600;color:var(--sub)">Instant Analysis</div><div style="font-size:10px;color:var(--mut)">Deep ROI in seconds</div></div></div>
+      <div style="display:flex;gap:9px;align-items:flex-start"><div style="width:26px;height:26px;border-radius:8px;background:rgba(212,160,23,0.1);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:13px">🛡</div><div><div style="font-size:11px;font-weight:600;color:var(--sub)">Risk Assessment</div><div style="font-size:10px;color:var(--mut)">Comprehensive diligence</div></div></div>
+    </div>
+  </div>
+</aside>
+
+<!-- CHAT PANEL -->
+<div class="panel on" id="panel-chat">
+  <div id="key-banner-wrap"></div>
+  <div class="msgs" id="msgs"></div>
+  <div class="prompts">
+    <div class="cats" id="cats"></div>
+    <div class="chips" id="chips"></div>
+  </div>
+  <div class="inp-area">
+    <div class="inp-card">
+      <div class="inp-row">
+        <textarea class="chat-ta" id="chat-in" placeholder="Ask about any market, investment strategy, ROI analysis..." rows="1" onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+        <div class="act-btns">
+          <button class="act-btn" onclick="clearChat()" title="Clear">🗑</button>
+          <button class="act-btn" onclick="saveChat()" title="Save">💾</button>
+          <button class="send-btn" id="send-btn" onclick="sendMsg()">➤</button>
+        </div>
+      </div>
+    </div>
+    <div class="inp-footer">PropIntel AI — verify important decisions with qualified advisors</div>
+  </div>
+</div>
+
+<!-- SEARCH PANEL -->
+<div class="panel" id="panel-search">
+  <div class="srch-hdr">
+    <div class="srch-bar">
+      <div class="srch-wrap"><span class="srch-ico">🔍</span><input class="srch-inp" id="srch-in" placeholder="Search city, location, property name..." oninput="filterProps()"></div>
+      <select class="sel" id="f-city" onchange="filterProps()"><option value="">All Cities</option></select>
+      <select class="sel" id="f-type" onchange="filterProps()"><option value="">All Types</option><option value="apartment">Apartment</option><option value="villa">Villa</option><option value="office">Office</option><option value="plot">Plot</option></select>
+      <select class="sel" id="f-pur" onchange="filterProps()"><option value="">Buy & Rent</option><option value="buy">For Sale</option><option value="rent">For Rent</option></select>
+    </div>
+    <div style="font-size:11px;color:var(--mut);padding:7px 0 0">Showing <span id="prop-cnt" style="color:var(--gold);font-weight:600">0</span> properties</div>
+  </div>
+  <div class="props-grid" id="props-grid"></div>
+</div>
+
+<!-- COMPARE PANEL -->
+<div class="panel" id="panel-compare">
+  <div class="cmp-area">
+    <div class="cmp-empty" id="cmp-empty"><div style="font-size:50px">⚖️</div><div style="font-size:17px;font-weight:700;color:var(--sub)">Compare Properties</div><div style="font-size:12px;color:var(--mut)">Go to Properties tab and click ⚖ on any listing. Compare up to 4 side by side.</div></div>
+    <div class="cmp-tbl" id="cmp-tbl" style="display:none"><table class="ct" id="cmp-table"></table></div>
+  </div>
+</div>
+
+<!-- ANALYTICS PANEL -->
+<div class="panel" id="panel-analytics">
+  <div class="anl-area">
+    <div class="kpi-row">
+      <div class="kpi"><div class="kpi-v">4.8%</div><div class="kpi-l">Avg Global Yield</div><div class="kpi-s" style="color:var(--em)">▲ +0.3% YoY</div></div>
+      <div class="kpi"><div class="kpi-v">🇵🇰 Lahore</div><div class="kpi-l">Hottest Market</div><div class="kpi-s" style="color:var(--em)">▲ +22.1% YoY</div></div>
+      <div class="kpi"><div class="kpi-v">🇦🇪 Dubai</div><div class="kpi-l">Best Yield City</div><div class="kpi-s" style="color:var(--em)">6.8% net yield</div></div>
+      <div class="kpi"><div class="kpi-v">🇨🇦 Toronto</div><div class="kpi-l">Cooling Market</div><div class="kpi-s" style="color:var(--red)">▼ -5.3% YoY</div></div>
+    </div>
+    <div class="chart-card full"><div class="chart-title">YoY Price Change by City (%)</div><canvas id="ch1" height="75"></canvas></div>
+    <div class="chart-card"><div class="chart-title">Rental Yield (%)</div><canvas id="ch2" height="130"></canvas></div>
+    <div class="chart-card"><div class="chart-title">Price Trend — Top Markets</div><canvas id="ch3" height="130"></canvas></div>
+  </div>
+</div>
+
+<!-- CRM PANEL -->
+<div class="panel" id="panel-crm">
+  <div class="crm-area">
+    <div class="crm-stats" id="crm-stats"></div>
+    <div class="crm-tool">
+      <input class="srch-inp" style="max-width:220px" placeholder="🔍 Search leads..." oninput="filterLeads(this.value)">
+      <select class="sel" onchange="filterLeadsByStatus(this.value)"><option value="">All Status</option><option value="new">New</option><option value="contacted">Contacted</option><option value="qualified">Qualified</option><option value="negotiating">Negotiating</option><option value="closed">Closed</option><option value="lost">Lost</option></select>
+      <button class="add-btn" onclick="openModal('add-lead-modal')">+ Add Lead</button>
+    </div>
+    <div class="lead-tbl"><table><thead><tr><th>Name</th><th>Contact</th><th>Budget</th><th>Location</th><th>Status</th></tr></thead><tbody id="leads-body"></tbody></table></div>
+  </div>
+</div>
+
+<!-- AGENTS PANEL -->
+<div class="panel" id="panel-agents">
+  <div class="agents-area">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+      <div><div style="font-size:16px;font-weight:700;color:var(--t)" id="agency-name">My Agency</div><div style="font-size:12px;color:var(--mut)">Agent Team Management</div></div>
+      <button class="add-btn" onclick="openModal('add-agent-modal')">+ Add Agent</button>
+    </div>
+    <div class="crm-stats" id="agent-stats"></div>
+    <div class="agents-grid" id="agents-grid"></div>
+  </div>
+</div>
+
+<!-- SAVED PANEL -->
+<div class="panel" id="panel-saved">
+  <div class="saved-area" id="saved-area">
+    <div class="saved-empty"><div style="font-size:50px">💬</div><div style="font-size:17px;font-weight:700;color:var(--sub)">No Saved Conversations</div><div style="font-size:12px;color:var(--mut)">Use 💾 in chat to save conversations.</div></div>
+  </div>
+</div>
+
+</div><!-- /main -->
+</div><!-- /app -->
+
+<!-- ADD LEAD MODAL -->
+<div class="modal-ov" id="add-lead-modal">
+  <div class="modal">
+    <div class="modal-hdr"><span class="modal-title">Add New Lead</span><button class="modal-x" onclick="closeModal('add-lead-modal')">×</button></div>
+    <div class="form-g">
+      <div class="form-f"><label class="form-l">Full Name *</label><input class="form-i" id="ll-name" placeholder="John Doe"></div>
+      <div class="form-f"><label class="form-l">Email</label><input class="form-i" id="ll-email" type="email" placeholder="john@email.com"></div>
+      <div class="form-f"><label class="form-l">Phone</label><input class="form-i" id="ll-phone" placeholder="+1-XXX-XXXX"></div>
+      <div class="form-f"><label class="form-l">Budget</label><input class="form-i" id="ll-budget" type="number" placeholder="500000"></div>
+      <div class="form-f"><label class="form-l">Currency</label><select class="form-i" id="ll-cur"><option>USD</option><option>AED</option><option>PKR</option><option>GBP</option><option>SGD</option></select></div>
+      <div class="form-f"><label class="form-l">Source</label><input class="form-i" id="ll-src" placeholder="Website / Referral"></div>
+      <div class="form-f"><label class="form-l">Location</label><input class="form-i" id="ll-loc" placeholder="Dubai Marina"></div>
+      <div class="form-f"><label class="form-l">Property Type</label><input class="form-i" id="ll-pt" placeholder="Villa, Apartment..."></div>
+      <div class="form-f full"><label class="form-l">Notes</label><textarea class="form-i form-ta" id="ll-notes" placeholder="Client notes..."></textarea></div>
+    </div>
+    <div class="modal-acts"><button class="btn-cancel" onclick="closeModal('add-lead-modal')">Cancel</button><button class="btn-ok" onclick="addLead()">✓ Add Lead</button></div>
+  </div>
+</div>
+
+<!-- ADD AGENT MODAL -->
+<div class="modal-ov" id="add-agent-modal">
+  <div class="modal" style="max-width:400px">
+    <div class="modal-hdr"><span class="modal-title">Add New Agent</span><button class="modal-x" onclick="closeModal('add-agent-modal')">×</button></div>
+    <div class="form-g">
+      <div class="form-f"><label class="form-l">Full Name *</label><input class="form-i" id="aa-name" placeholder="Agent Name"></div>
+      <div class="form-f"><label class="form-l">Email *</label><input class="form-i" id="aa-email" placeholder="agent@agency.com"></div>
+      <div class="form-f"><label class="form-l">Phone</label><input class="form-i" id="aa-phone" placeholder="+1-XXX-XXXX"></div>
+      <div class="form-f"><label class="form-l">Specialization</label><input class="form-i" id="aa-spec" placeholder="Luxury Villas, Commercial..."></div>
+    </div>
+    <div class="modal-acts"><button class="btn-cancel" onclick="closeModal('add-agent-modal')">Cancel</button><button class="btn-ok" onclick="addAgent()">✓ Add Agent</button></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+// ===== DATA =====
+const MARKETS=[{flag:'🇦🇪',city:'Dubai',country:'UAE',price:'$450/sqft',ch:18.4,yield:'6.8%'},{flag:'🇬🇧',city:'London',country:'UK',price:'£850/sqft',ch:-2.1,yield:'4.2%'},{flag:'🇺🇸',city:'New York',country:'USA',price:'$1,200/sqft',ch:3.7,yield:'3.8%'},{flag:'🇸🇬',city:'Singapore',country:'SG',price:'SGD$1,800/sqft',ch:8.2,yield:'3.5%'},{flag:'🇵🇰',city:'Lahore',country:'Pakistan',price:'PKR 45k/sqft',ch:22.1,yield:'5.2%'},{flag:'🇨🇦',city:'Toronto',country:'Canada',price:'CAD$950/sqft',ch:-5.3,yield:'3.9%'},{flag:'🇮🇳',city:'Mumbai',country:'India',price:'₹25k/sqft',ch:11.2,yield:'2.8%'},{flag:'🇦🇺',city:'Sydney',country:'Australia',price:'AUD$1,100/sqft',ch:6.8,yield:'3.2%'}]
+const PROPS=[{id:'1',title:'Luxury Penthouse - Downtown Dubai',loc:'Downtown Dubai',city:'Dubai',price:'AED 4.5M',type:'apartment',pur:'buy',beds:4,baths:5,area:'4,200 sqft',yield:6.8,ppsf:'AED 1,071',img:'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=500&q=80',tags:['Sea View','Pool','Smart Home'],agent:'+971-50-123-4567'},{id:'2',title:'Modern Apt - Business Bay',loc:'Business Bay, Dubai',city:'Dubai',price:'AED 12K/mo',type:'apartment',pur:'rent',beds:2,baths:2,area:'1,350 sqft',yield:7.2,ppsf:'AED 9/sqft',img:'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=500&q=80',tags:['Canal View','Metro','Parking'],agent:'+971-55-987-6543'},{id:'3',title:'DHA Phase 6 - 1 Kanal House',loc:'DHA Phase 6, Lahore',city:'Lahore',price:'PKR 8.5Cr',type:'villa',pur:'buy',beds:5,baths:6,area:'4,500 sqft',yield:4.8,ppsf:'PKR 18,889',img:'https://images.unsplash.com/photo-1613490493576-7fde63acd811?w=500&q=80',tags:['Corner Plot','Basement','Solar'],agent:'+92-300-1234567'},{id:'4',title:'Bahria Town - 10 Marla Plot',loc:'Bahria Town Sector C',city:'Lahore',price:'PKR 1.25Cr',type:'plot',pur:'buy',beds:0,baths:0,area:'2,250 sqft',yield:null,ppsf:'PKR 5,555',img:'https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=500&q=80',tags:['Possession','Near Park'],agent:'+92-321-9876543'},{id:'5',title:'Canary Wharf Office Space',loc:'Canary Wharf, London E14',city:'London',price:'GBP 6.5K/mo',type:'office',pur:'rent',beds:0,baths:2,area:'2,800 sqft',yield:null,ppsf:'GBP 2/sqft',img:'https://images.unsplash.com/photo-1497366216548-37526070297c?w=500&q=80',tags:['Grade A','River View','Fitted'],agent:'+44-20-7123-4567'},{id:'6',title:'Orchard Road Condo - Singapore',loc:'Orchard Road, Singapore',city:'Singapore',price:'SGD 3.2M',type:'apartment',pur:'buy',beds:3,baths:3,area:'1,800 sqft',yield:3.4,ppsf:'SGD 1,778',img:'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=500&q=80',tags:['Freehold','MRT','Pool'],agent:'+65-9123-4567'},{id:'7',title:'Miami Beach Luxury Villa',loc:'Miami Beach, Florida',city:'Miami',price:'USD 8.9M',type:'villa',pur:'buy',beds:6,baths:7,area:'7,200 sqft',yield:4.1,ppsf:'USD 1,236',img:'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=500&q=80',tags:['Waterfront','Boat Dock','Smart'],agent:'+1-305-555-0123'},{id:'8',title:'Sydney Harbour Apartment',loc:'Circular Quay, Sydney',city:'Sydney',price:'AUD 2.8M',type:'apartment',pur:'buy',beds:2,baths:2,area:'1,100 sqft',yield:3.2,ppsf:'AUD 2,545',img:'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=500&q=80',tags:['Harbour View','Opera House'],agent:'+61-2-9123-4567'},{id:'9',title:'Islamabad F-7 Luxury Home',loc:'F-7/2, Islamabad',city:'Islamabad',price:'PKR 12Cr',type:'villa',pur:'buy',beds:6,baths:7,area:'6,000 sqft',yield:3.9,ppsf:'PKR 20,000',img:'https://images.unsplash.com/photo-1583608205776-bfd35f0d9f83?w=500&q=80',tags:['Margalla View','Generator'],agent:'+92-51-9876543'},{id:'10',title:'Dubai Marina Studio',loc:'Dubai Marina Walk',city:'Dubai',price:'AED 680K',type:'apartment',pur:'buy',beds:0,baths:1,area:'520 sqft',yield:8.2,ppsf:'AED 1,308',img:'https://images.unsplash.com/photo-1582407947304-fd86f028f716?w=500&q=80',tags:['High ROI','Airbnb','Managed'],agent:'+971-52-456-7890'}]
+const PROMPTS=[{cat:'Investment',icon:'🏢',label:'Dubai ROI',p:'Analyze Dubai real estate investment opportunities 2025. Which areas have best ROI for rental income? Include specific neighborhoods, expected yields, and risks.'},{cat:'Analysis',icon:'📊',label:'Market Compare',p:'Compare Dubai vs London vs New York for $500,000 investment. Which offers better 5-year returns?'},{cat:'Markets',icon:'🇵🇰',label:'Pakistan Property',p:'I want to invest in Pakistani real estate as an overseas Pakistani. DHA Lahore vs Bahria Town — best options and legal process?'},{cat:'Strategy',icon:'💰',label:'Leverage Strategy',p:'I have $200,000. Should I buy one property outright or use leverage for multiple? Give me a detailed strategy with risk analysis.'},{cat:'Advice',icon:'⚖️',label:'Buy vs Rent',p:'Should I buy or rent in Dubai? I earn $10,000/month and have $100,000 saved. Give me a detailed financial breakdown.'},{cat:'Due Diligence',icon:'🏗️',label:'Off-Plan Risks',p:'What are the risks of buying off-plan in Dubai? How do I evaluate developer credibility and protect my investment legally?'},{cat:'Markets',icon:'📈',label:'US Market 2025',p:'Analyze US real estate market in 2025. How are interest rates affecting affordability? Which cities are best for investment?'},{cat:'Strategy',icon:'🌐',label:'REIT vs Direct',p:'Should I invest in REITs or buy direct property? Compare liquidity, returns, tax implications for $300K investment.'}]
+const DEMO_LEADS=[{id:'1',name:'Ahmed Al-Rashid',email:'ahmed@email.com',phone:'+971-50-123-4567',budget:'AED 2M',loc:'Dubai Hills',status:'qualified',src:'Website',ptype:'Villa'},{id:'2',name:'Sarah Johnson',email:'sarah@email.com',phone:'+1-310-555-0199',budget:'USD 800K',loc:'Miami Beach',status:'negotiating',src:'Referral',ptype:'Apartment'},{id:'3',name:'Usman Malik',email:'usman@email.com',phone:'+92-300-9876543',budget:'PKR 50M',loc:'DHA Lahore',status:'new',src:'Instagram',ptype:'Plot'},{id:'4',name:'Li Wei Chen',email:'liwei@email.com',phone:'+65-9123-0000',budget:'SGD 4M',loc:'Orchard',status:'contacted',src:'Google',ptype:'Apartment'},{id:'5',name:'James Morrison',email:'james@email.com',phone:'+44-7700-900123',budget:'GBP 1.2M',loc:'London E14',status:'closed',src:'LinkedIn',ptype:'Office'}]
+const DEMO_AGENTS=[{id:'1',name:'Ahmed Al-Rashidi',email:'ahmed@agency.com',phone:'+971-50-111-2222',spec:'Luxury Villas',listings:24,deals:18,rating:4.9,active:true,av:'👨‍💼'},{id:'2',name:'Sara Khan',email:'sara@agency.com',phone:'+971-55-333-4444',spec:'Commercial',listings:15,deals:11,rating:4.7,active:true,av:'👩‍💼'},{id:'3',name:'James Chen',email:'james@agency.com',phone:'+971-52-555-6666',spec:'Off-Plan',listings:31,deals:22,rating:4.8,active:true,av:'🧑‍💼'},{id:'4',name:'Maria Santos',email:'maria@agency.com',phone:'+971-58-777-8888',spec:'Residential',listings:19,deals:14,rating:4.6,active:false,av:'👩‍💼'}]
+
+// ===== STATE =====
+let user=null,msgs=[],cmpList=[],savedChats=[],leads=[...DEMO_LEADS],agents=[...DEMO_AGENTS],filteredProps=[...PROPS],typing=false,roiOpen=false,isDark=true,chartsDone=false
+
+// ===== AUTH =====
+function quickLogin(email,plan,agency){
+  user={email,plan,name:email.split('@')[0],agency}
+  localStorage.setItem('pi_user',JSON.stringify(user))
+  showApp()
+}
+function doLogin(){
+  const e=document.getElementById('l-email').value
+  const p=document.getElementById('l-pass').value
+  if(!e){alert('Enter email');return}
+  const plans={' demo@propintel.ai':'agency','pro@propintel.ai':'pro','free@propintel.ai':'free'}
+  const plan=plans[e]||'pro'
+  const agency=plan==='agency'?'Demo Agency':''
+  user={email:e,plan,name:e.split('@')[0],agency}
+  localStorage.setItem('pi_user',JSON.stringify(user))
+  showApp()
+}
+function doSignup(){
+  const name=document.getElementById('su-name').value||'User'
+  const email=document.getElementById('su-email').value||'user@demo.com'
+  const plan=document.getElementById('su-plan').value
+  user={email,plan,name,agency:plan==='agency'?'My Agency':''}
+  localStorage.setItem('pi_user',JSON.stringify(user))
+  closeModal('signup-modal')
+  showApp()
+}
+function showSignup(){document.getElementById('login-screen').style.display='none';openModal('signup-modal')}
+function doLogout(){localStorage.removeItem('pi_user');user=null;document.getElementById('app').style.display='none';document.getElementById('login-screen').style.display='flex'}
+function showApp(){
+  document.getElementById('login-screen').style.display='none'
+  document.getElementById('app').style.display='flex'
+  // Set user info
+  const pb=document.getElementById('plan-badge')
+  const colors={free:'#6c757d',pro:'#d4a017',agency:'#4ade80'}
+  pb.textContent=user.plan.charAt(0).toUpperCase()+user.plan.slice(1)
+  pb.style.cssText=`background:${colors[user.plan]}18;color:${colors[user.plan]};border:1px solid ${colors[user.plan]}40;font-size:10px;padding:3px 9px;border-radius:20px;font-weight:700`
+  document.getElementById('user-name').textContent=user.name
+  if(user.agency)document.getElementById('agency-name').textContent=user.agency
+  // Show/hide CRM & Agents based on plan
+  const isAgency=user.plan==='agency'
+  document.getElementById('crm-tab').style.color=isAgency?'':'#3d3d5c'
+  document.getElementById('agents-tab').style.color=isAgency?'':'#3d3d5c'
+  // Check Groq key
+  showKeyBanner()
+  // Init
+  buildTicker();buildMarkets();buildPrompts();buildProps();buildCRMStats();buildLeads();buildAgentStats();buildAgents()
+  addMsg('ai',`## Welcome to PropIntel AI 🏛️\n\nI'm your **International Real Estate Intelligence Agent** — expert in global property markets, investment analysis, and wealth-building strategies.\n\n**What I can help with:**\n- 📊 Market analysis across 50+ countries\n- 💰 ROI, Cap Rate, Cash-on-Cash, IRR analysis\n- 🏠 Property valuation & due diligence\n- ⚖️ Buy vs Rent vs Invest decisions\n- 🌍 International market comparisons\n\n*Urdu ya English — kisi bhi zaban mein poochhein!*`)
+}
+
+// Auto-restore login
+window.addEventListener('DOMContentLoaded',()=>{
+  const saved=localStorage.getItem('pi_user')
+  if(saved){try{user=JSON.parse(saved);showApp()}catch{}}
+})
+
+// ===== GROQ KEY =====
+function showKeyBanner(){
+  const key=localStorage.getItem('groq_key')
+  const wrap=document.getElementById('key-banner-wrap')
+  if(key){wrap.innerHTML='';return}
+  wrap.innerHTML=`<div class="key-banner"><div class="key-text">🤖 <span>Groq API Key</span> needed for AI Chat — free at console.groq.com</div><button class="key-btn" onclick="setKey()">Add Key</button></div>`
+}
+function setKey(){
+  const k=prompt('Enter your Groq API key (free at console.groq.com):\nStarts with gsk_...')
+  if(k&&k.startsWith('gsk_')){localStorage.setItem('groq_key',k);showKeyBanner();alert('✅ Key saved! AI Chat is ready.')}
+  else if(k)alert('❌ Invalid key. Should start with gsk_')
+}
+
+// ===== TICKER =====
+function buildTicker(){
+  const t=document.getElementById('ticker')
+  const d=[...MARKETS,...MARKETS]
+  t.innerHTML=d.map(m=>`<div class="ticker-item"><span>${m.flag}</span><span style="font-weight:600;color:var(--sub)">${m.city}</span><span style="color:var(--mut)">${m.price}</span><span style="font-weight:700;color:${m.ch>0?'var(--em)':'var(--red)'}">${m.ch>0?'▲':'▼'} ${Math.abs(m.ch)}%</span><span style="color:var(--gold);font-weight:600">${m.yield}</span></div>`).join('')
+}
+
+// ===== MARKETS =====
+function buildMarkets(){
+  document.getElementById('mkt-list').innerHTML=MARKETS.map(m=>`
+    <div class="mkt-row">
+      <div style="display:flex;align-items:center;gap:8px"><span style="font-size:18px">${m.flag}</span><div><div style="font-size:11px;font-weight:600;color:var(--sub)">${m.city}</div><div style="font-size:10px;color:var(--mut)">${m.country}</div></div></div>
+      <div style="text-align:right"><div style="font-size:10px;color:var(--sub)">${m.price}</div><div style="font-size:10px;font-weight:700;color:${m.ch>0?'var(--em)':'var(--red)'}">${m.ch>0?'▲':'▼'} ${Math.abs(m.ch)}%</div></div>
+      <div><div style="font-size:11px;font-weight:600;color:var(--gold)">${m.yield}</div><div style="font-size:9px;color:var(--mut)">yield</div></div>
+    </div>`).join('')
+}
+
+// ===== PROMPTS =====
+function buildPrompts(cat='All'){
+  const cats=['All',...new Set(PROMPTS.map(p=>p.cat))]
+  document.getElementById('cats').innerHTML=cats.map(c=>`<button class="cat ${c===cat?'on':''}" onclick="buildPrompts('${c}')">${c}</button>`).join('')
+  const list=cat==='All'?PROMPTS:PROMPTS.filter(p=>p.cat===cat)
+  document.getElementById('chips').innerHTML=list.map(p=>`<button class="chip" onclick="sendMsg('${p.p.replace(/'/g,"\\'")}')"><span>${p.icon}</span><span>${p.label}</span></button>`).join('')
+}
+
+// ===== CHAT =====
+function md(t){
+  return t.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\*(.*?)\*/g,'<em>$1</em>').replace(/`(.*?)`/g,'<code>$1</code>').replace(/^### (.*)/gm,'<h3>$1</h3>').replace(/^## (.*)/gm,'<h2>$1</h2>').replace(/^# (.*)/gm,'<h1>$1</h1>').replace(/^- (.*)/gm,'<li style="margin:.2em 0">$1</li>').replace(/\n/g,'<br>')
+}
+function addMsg(role,content){
+  msgs.push({role,content,time:new Date()})
+  const w=document.getElementById('msgs')
+  const d=document.createElement('div')
+  d.className=`msg-row ${role==='user'?'user':''}`
+  const t=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})
+  d.innerHTML=`<div class="msg-av ${role==='ai'?'ai':'user'}">${role==='ai'?'🤖':'👤'}</div><div class="msg-body"><div class="bubble ${role==='ai'?'ai':'user'}">${md(content)}</div><div class="msg-time">${t}</div></div>`
+  w.appendChild(d)
+  w.scrollTop=w.scrollHeight
+}
+function showTyping(){
+  const w=document.getElementById('msgs')
+  const d=document.createElement('div');d.id='typing';d.className='msg-row'
+  d.innerHTML=`<div class="msg-av ai">🤖</div><div class="msg-body"><div class="bubble ai"><div class="typing"><div class="td"></div><div class="td"></div><div class="td"></div></div></div></div>`
+  w.appendChild(d);w.scrollTop=w.scrollHeight
+}
+function rmTyping(){const el=document.getElementById('typing');if(el)el.remove()}
+
+async function sendMsg(text){
+  const input=document.getElementById('chat-in')
+  const msg=text||input.value.trim()
+  if(!msg||typing)return
+  input.value='';input.style.height='auto'
+  addMsg('user',msg);typing=true;showTyping()
+  const hist=msgs.filter((m,i)=>i>0).map(m=>({role:m.role==='ai'?'assistant':'user',content:m.content}))
+  const key=localStorage.getItem('groq_key')
+  if(!key){
+    rmTyping();typing=false
+    addMsg('ai','⚠️ **No API Key found**\n\nClick **Add Key** button above to add your free Groq API key.\n\nGet it free at [console.groq.com](https://console.groq.com) — takes 2 minutes!')
+    return
+  }
+  try{
+    const res=await fetch('https://api.groq.com/openai/v1/chat/completions',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':`Bearer ${key}`},
+      body:JSON.stringify({
+        model:'llama-3.3-70b-versatile',max_tokens:2048,temperature:.7,
+        messages:[{role:'system',content:'You are PropIntel AI — an elite international real estate intelligence agent. Expert in global property markets (50+ countries), investment analysis (ROI, cap rate, cash-on-cash, IRR), property valuation, due diligence, and financing strategies. For Pakistan: DHA, Bahria Town, Islamabad markets. For UAE: Dubai freehold zones, yields, off-plan. For USA: Fed rate impacts, sunbelt migration. Always give specific numbers, market data, and actionable recommendations. Respond in the same language as the user (Urdu/English/Arabic etc.).'}, ...hist]
+      })
+    })
+    const data=await res.json()
+    rmTyping()
+    if(data.error){addMsg('ai',`⚠️ API Error: ${data.error.message}\n\nCheck your Groq API key.`)}
+    else{addMsg('ai',data.choices?.[0]?.message?.content||'No response.')}
+  }catch(e){rmTyping();addMsg('ai','⚠️ Network error. Check your internet connection.')}
+  finally{typing=false}
+}
+function handleKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMsg()}}
+function autoResize(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,110)+'px'}
+function clearChat(){msgs=[];document.getElementById('msgs').innerHTML='';addMsg('ai','Chat cleared! How can I help you with your real estate goals?')}
+function saveChat(){
+  if(msgs.length<2){alert('No conversation to save!');return}
+  const title=msgs.find(m=>m.role==='user')?.content.slice(0,50)+'...'
+  savedChats.unshift({id:Date.now(),title,msgs:[...msgs],date:new Date().toLocaleDateString()})
+  document.getElementById('saved-cnt').style.display='flex'
+  document.getElementById('saved-cnt').textContent=savedChats.length
+  renderSaved();alert('💾 Saved!')
+}
+function renderSaved(){
+  const a=document.getElementById('saved-area')
+  if(!savedChats.length){a.innerHTML='<div class="saved-empty"><div style="font-size:50px">💬</div><div style="font-size:17px;font-weight:700;color:var(--sub)">No Saved Conversations</div><div style="font-size:12px;color:var(--mut)">Use 💾 in chat to save conversations.</div></div>';return}
+  a.innerHTML=savedChats.map(c=>`
+    <div class="saved-card" onclick="loadChat(${c.id})">
+      <div style="display:flex;align-items:center;gap:10px;flex:1;min-width:0">
+        <div style="width:34px;height:34px;border-radius:10px;background:rgba(212,160,23,0.1);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0">💬</div>
+        <div style="min-width:0"><div style="font-size:12px;font-weight:600;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${c.title}</div><div style="font-size:10px;color:var(--mut);margin-top:2px">${c.date} · ${c.msgs.length} messages</div></div>
+      </div>
+      <div style="display:flex;gap:5px">
+        <button style="padding:5px 11px;border-radius:8px;border:1px solid var(--bd);background:transparent;color:var(--gold);font-size:11px;cursor:pointer" onclick="loadChat(${c.id})">Load</button>
+        <button style="padding:5px 11px;border-radius:8px;border:none;background:rgba(248,113,113,0.1);color:var(--red);font-size:11px;cursor:pointer" onclick="delChat(${c.id},event)">Delete</button>
+      </div>
+    </div>`).join('')
+}
+function loadChat(id){
+  const c=savedChats.find(x=>x.id===id);if(!c)return
+  msgs=[...c.msgs]
+  const w=document.getElementById('msgs');w.innerHTML=''
+  msgs.forEach(m=>{const d=document.createElement('div');d.className=`msg-row ${m.role==='user'?'user':''}`;d.innerHTML=`<div class="msg-av ${m.role==='ai'?'ai':'user'}">${m.role==='ai'?'🤖':'👤'}</div><div class="msg-body"><div class="bubble ${m.role==='ai'?'ai':'user'}">${md(m.content)}</div></div>`;w.appendChild(d)})
+  switchTab('chat',document.querySelector('.tab'))
+}
+function delChat(id,e){e.stopPropagation();savedChats=savedChats.filter(c=>c.id!==id);renderSaved();document.getElementById('saved-cnt').textContent=savedChats.length;if(!savedChats.length)document.getElementById('saved-cnt').style.display='none'}
+
+// ===== PROPS =====
+function populateCities(){
+  const cities=[...new Set(PROPS.map(p=>p.city))]
+  const s=document.getElementById('f-city')
+  cities.forEach(c=>{const o=document.createElement('option');o.value=c;o.textContent=c;s.appendChild(o)})
+}
+function buildProps(){
+  populateCities()
+  const grid=document.getElementById('props-grid')
+  grid.innerHTML=filteredProps.map(p=>{
+    const inCmp=cmpList.some(c=>c.id===p.id)
+    const tc={apartment:'pbg-ap',villa:'pbg-vi',office:'pbg-of',plot:'pbg-pl',townhouse:'pbg-ap'}
+    return`<div class="prop-card">
+      <div class="prop-img-w">
+        <img class="prop-img" src="${p.img}" alt="${p.title}" loading="lazy">
+        <div class="prop-ov"></div>
+        <div class="prop-bgs"><span class="pbg ${tc[p.type]||'pbg-ap'}">${p.type}</span><span class="pbg ${p.pur==='buy'?'pbg-buy':'pbg-rent'}">${p.pur==='buy'?'For Sale':'For Rent'}</span></div>
+        <button class="cmp-btn ${inCmp?'sel':''}" onclick="toggleCmp('${p.id}')" title="Compare">⚖</button>
+        ${p.yield?`<div class="yld-b">▲ ${p.yield}% yield</div>`:''}
+      </div>
+      <div class="prop-body">
+        <div class="prop-title">${p.title}</div>
+        <div class="prop-loc">📍 ${p.loc}</div>
+        ${p.type!=='plot'?`<div class="prop-stats">${p.beds>0?`<span>🛏 ${p.beds}</span>`:''} ${p.baths>0?`<span>🚿 ${p.baths}</span>`:''} <span>📐 ${p.area}</span></div>`:''}
+        <div class="prop-tags">${p.tags.map(t=>`<span class="prop-tag">${t}</span>`).join('')}</div>
+        <div class="prop-foot">
+          <div><div class="prop-price">${p.price}</div><div class="prop-ppsf">${p.ppsf}</div></div>
+          <a href="tel:${p.agent}" class="call-btn">📞 Call</a>
+        </div>
+      </div>
+    </div>`
+  }).join('')
+  document.getElementById('prop-cnt').textContent=filteredProps.length
+}
+function filterProps(){
+  const q=document.getElementById('srch-in').value.toLowerCase()
+  const city=document.getElementById('f-city').value
+  const type=document.getElementById('f-type').value
+  const pur=document.getElementById('f-pur').value
+  filteredProps=PROPS.filter(p=>(!q||p.title.toLowerCase().includes(q)||p.loc.toLowerCase().includes(q)||p.city.toLowerCase().includes(q))&&(!city||p.city===city)&&(!type||p.type===type)&&(!pur||p.pur===pur))
+  buildProps()
+}
+
+// ===== COMPARE =====
+function toggleCmp(id){
+  const p=PROPS.find(x=>x.id===id);if(!p)return
+  const idx=cmpList.findIndex(c=>c.id===id)
+  if(idx!==-1)cmpList.splice(idx,1)
+  else if(cmpList.length<4)cmpList.push(p)
+  buildProps();updateCmpBadge();buildCmpTable()
+}
+function updateCmpBadge(){
+  const b=document.getElementById('cmp-cnt')
+  if(cmpList.length){b.style.display='flex';b.textContent=cmpList.length}else b.style.display='none'
+}
+function buildCmpTable(){
+  const empty=document.getElementById('cmp-empty'),tbl=document.getElementById('cmp-tbl')
+  if(!cmpList.length){empty.style.display='flex';tbl.style.display='none';return}
+  empty.style.display='none';tbl.style.display='block'
+  const rows=[['Price',p=>`<span class="gval">${p.price}</span>`],['Type',p=>p.type],['Purpose',p=>p.pur==='buy'?'🟢 For Sale':'🔵 For Rent'],['City',p=>p.city],['Bedrooms',p=>p.beds>0?p.beds:'—'],['Bathrooms',p=>p.baths>0?p.baths:'—'],['Area',p=>p.area],['Rental Yield',p=>{const mx=Math.max(...cmpList.filter(c=>c.yield).map(c=>c.yield));return p.yield?(p.yield===mx?`<span class="best">▲ ${p.yield}%</span>`:`${p.yield}%`):'—'}],['Price/sqft',p=>p.ppsf]]
+  const t=document.getElementById('cmp-table')
+  t.innerHTML=`<thead><tr><th style="width:130px">Metric</th>${cmpList.map(p=>`<th><img class="cmp-pimg" src="${p.img}" alt="${p.title}"><div class="cmp-pname">${p.title}</div><button class="rm-cmp" onclick="rmCmp('${p.id}')">✕ Remove</button></th>`).join('')}</tr></thead><tbody>${rows.map(([l,v])=>`<tr><td><strong style="color:var(--mut)">${l}</strong></td>${cmpList.map(p=>`<td>${v(p)}</td>`).join('')}</tr>`).join('')}</tbody>`
+}
+function rmCmp(id){cmpList=cmpList.filter(c=>c.id!==id);updateCmpBadge();buildCmpTable();buildProps()}
+
+// ===== ROI =====
+function toggleROI(){
+  roiOpen=!roiOpen
+  document.getElementById('roi-body').className=`roi-body${roiOpen?' open':''}`
+  document.getElementById('roi-chev').style.transform=roiOpen?'rotate(180deg)':''
+}
+function calcROI(){
+  const p=+document.getElementById('rp').value,r=+document.getElementById('rr').value*12,dp=+document.getElementById('rd').value/100
+  const rate=+document.getElementById('ri').value/100/12,term=+document.getElementById('rt').value*12
+  const exp=+document.getElementById('re').value/100,appr=+document.getElementById('ra').value/100,hold=+document.getElementById('rh').value
+  const down=p*dp,loan=p-down
+  const mort=loan>0?loan*(rate*Math.pow(1+rate,term))/(Math.pow(1+rate,term)-1)*12:0
+  const gy=(r/p*100).toFixed(2),ni=r-p*exp,ny=(ni/p*100).toFixed(2)
+  const cf=(ni-mort)/12,coc=down>0?((ni-mort)/down*100).toFixed(2):0
+  const fv=(p*Math.pow(1+appr,hold)).toFixed(0)
+  const tot=(ni-mort)*hold+(fv-p),roi=down>0?(tot/down*100).toFixed(1):0
+  const set=(id,v,g)=>{const el=document.getElementById(id);el.textContent=v;el.className=g?'res-g':'res-b'}
+  set('rgy',`${gy}%`,parseFloat(gy)>5);set('rny',`${ny}%`,parseFloat(ny)>3);set('rcap',`${ny}%`,parseFloat(ny)>4);set('rcoc',`${coc}%`,parseFloat(coc)>6)
+  const cfEl=document.getElementById('rcf');cfEl.textContent=`${cf>=0?'+':''}$${Math.abs(cf).toFixed(0)}/mo`;cfEl.className=cf>=0?'res-gold':'res-b'
+  document.getElementById('rroi').textContent=`${roi}%`;document.getElementById('rroi').className=parseFloat(roi)>=0?'res-g':'res-b'
+  const fvN=parseFloat(fv);document.getElementById('rfv').textContent=fvN>=1e6?`$${(fvN/1e6).toFixed(2)}M`:`$${(fvN/1000).toFixed(0)}K`
+  document.getElementById('roi-res').className='roi-res show'
+}
+
+// ===== CRM =====
+function buildCRMStats(){
+  document.getElementById('crm-stats').innerHTML=[{i:'👥',v:leads.length,l:'Total Leads',c:'#60a5fa'},{i:'🔥',v:leads.filter(l=>l.status==='new').length,l:'New Leads',c:'#d4a017'},{i:'✅',v:leads.filter(l=>l.status==='closed').length,l:'Deals Closed',c:'#4ade80'},{i:'💰',v:`${leads.filter(l=>l.status==='closed').length*2.5}M`,l:'Pipeline',c:'#f59e0b'}].map(s=>`<div class="crm-s"><div class="crm-si">${s.i}</div><div class="crm-sv" style="color:${s.c}">${s.v}</div><div class="crm-sl">${s.l}</div></div>`).join('')
+}
+const SCL={new:'s-new',contacted:'s-con',qualified:'s-qua',negotiating:'s-neg',closed:'s-clo',lost:'s-los'}
+function buildLeads(list=leads){
+  document.getElementById('leads-body').innerHTML=list.map(l=>`<tr><td><div style="font-weight:600;color:var(--sub)">${l.name}</div><div style="font-size:10px;color:var(--mut)">${l.src}</div></td><td><div style="font-size:11px;color:var(--mut)">${l.email}</div><div style="font-size:11px;color:var(--mut)">${l.phone}</div></td><td><div style="font-weight:600;color:var(--gold)">${l.budget}</div><div style="font-size:10px;color:var(--mut)">${l.ptype}</div></td><td style="color:var(--sub)">${l.loc}</td><td><span class="sbg ${SCL[l.status]}">${l.status.charAt(0).toUpperCase()+l.status.slice(1)}</span></td></tr>`).join('')
+}
+function filterLeads(q){buildLeads(leads.filter(l=>l.name.toLowerCase().includes(q.toLowerCase())||(l.email||'').includes(q)))}
+function filterLeadsByStatus(s){buildLeads(s?leads.filter(l=>l.status===s):leads)}
+function addLead(){
+  const name=document.getElementById('ll-name').value;if(!name)return
+  leads.unshift({id:Date.now(),name,email:document.getElementById('ll-email').value,phone:document.getElementById('ll-phone').value,budget:document.getElementById('ll-budget').value+' '+document.getElementById('ll-cur').value,loc:document.getElementById('ll-loc').value,ptype:document.getElementById('ll-pt').value,status:'new',src:document.getElementById('ll-src').value||'Direct'})
+  buildLeads();buildCRMStats();closeModal('add-lead-modal')
+  ;['ll-name','ll-email','ll-phone','ll-budget','ll-src','ll-loc','ll-pt','ll-notes'].forEach(id=>document.getElementById(id).value='')
+}
+
+// ===== AGENTS =====
+function buildAgentStats(){
+  document.getElementById('agent-stats').innerHTML=[{i:'👥',v:agents.length,l:'Total Agents',c:'#60a5fa'},{i:'✅',v:agents.filter(a=>a.active).length,l:'Active',c:'#4ade80'},{i:'🏠',v:agents.reduce((s,a)=>s+a.listings,0),l:'Listings',c:'#d4a017'},{i:'🤝',v:agents.reduce((s,a)=>s+a.deals,0),l:'Deals Closed',c:'#f59e0b'}].map(s=>`<div class="crm-s"><div class="crm-si">${s.i}</div><div class="crm-sv" style="color:${s.c}">${s.v}</div><div class="crm-sl">${s.l}</div></div>`).join('')
+}
+function buildAgents(){
+  document.getElementById('agents-grid').innerHTML=agents.map(a=>`
+    <div class="agent-card" style="opacity:${a.active?1:.6}">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+        <div style="display:flex;align-items:center;gap:10px">
+          <div style="width:42px;height:42px;border-radius:14px;background:rgba(212,160,23,0.1);display:flex;align-items:center;justify-content:center;font-size:20px">${a.av}</div>
+          <div>
+            <div style="font-size:13px;font-weight:600;color:var(--sub)">${a.name}</div>
+            <div style="font-size:10px;color:var(--mut)">${a.spec}</div>
+            <div style="font-size:10px;color:var(--gold);margin-top:2px">⭐ ${a.rating>0?a.rating:'New'}</div>
+          </div>
+        </div>
+        <button onclick="toggleAgent('${a.id}')" style="font-size:10px;padding:3px 8px;border-radius:8px;border:1px solid;cursor:pointer;font-family:'DM Sans',sans-serif;background:${a.active?'rgba(74,222,128,0.12)':'rgba(108,117,125,0.12)'};color:${a.active?'#4ade80':'#6c757d'};border-color:${a.active?'rgba(74,222,128,0.3)':'rgba(108,117,125,0.3)'}">${a.active?'Active':'Inactive'}</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:12px">
+        <div style="background:var(--bg2);border:1px solid var(--bd);border-radius:9px;padding:9px;text-align:center"><div style="font-size:14px;font-weight:700;color:var(--gold)">${a.listings}</div><div style="font-size:9px;color:var(--mut)">Listings</div></div>
+        <div style="background:var(--bg2);border:1px solid var(--bd);border-radius:9px;padding:9px;text-align:center"><div style="font-size:14px;font-weight:700;color:var(--em)">${a.deals}</div><div style="font-size:9px;color:var(--mut)">Deals</div></div>
+      </div>
+      <div style="font-size:11px;color:var(--mut)">${a.email}</div>
+      <div style="font-size:11px;color:var(--mut)">${a.phone}</div>
+    </div>`).join('')
+}
+function toggleAgent(id){agents=agents.map(a=>a.id===id?{...a,active:!a.active}:a);buildAgents();buildAgentStats()}
+function addAgent(){
+  const name=document.getElementById('aa-name').value,email=document.getElementById('aa-email').value
+  if(!name||!email)return
+  agents.push({id:Date.now().toString(),name,email,phone:document.getElementById('aa-phone').value,spec:document.getElementById('aa-spec').value||'General',listings:0,deals:0,rating:0,active:true,av:'🧑‍💼'})
+  buildAgents();buildAgentStats();closeModal('add-agent-modal')
+  ;['aa-name','aa-email','aa-phone','aa-spec'].forEach(id=>document.getElementById(id).value='')
+}
+
+// ===== ANALYTICS =====
+function buildCharts(){
+  if(chartsDone)return;chartsDone=true
+  const gc='rgba(255,255,255,0.05)',tc='#6c757d'
+  const opts={responsive:true,plugins:{legend:{display:false}},scales:{x:{ticks:{color:tc,font:{size:10}},grid:{color:gc}},y:{ticks:{color:tc,font:{size:11}},grid:{color:gc}}}}
+  new Chart(document.getElementById('ch1'),{type:'bar',data:{labels:MARKETS.map(m=>m.city),datasets:[{data:MARKETS.map(m=>m.ch),backgroundColor:MARKETS.map(m=>m.ch>0?'rgba(74,222,128,0.7)':'rgba(248,113,113,0.7)'),borderRadius:5}]},options:{...opts,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${c.raw}%`}}}}})
+  new Chart(document.getElementById('ch2'),{type:'bar',data:{labels:MARKETS.map(m=>m.city),datasets:[{data:MARKETS.map(m=>parseFloat(m.yield)),backgroundColor:'rgba(212,160,23,0.65)',borderRadius:4}]},options:{...opts,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${c.raw}%`}}}}})
+  const months=['Oct','Nov','Dec','Jan','Feb','Mar','Apr']
+  new Chart(document.getElementById('ch3'),{type:'line',data:{labels:months,datasets:[{label:'Dubai',data:[420,430,440,452,460,468,480],borderColor:'#d4a017',tension:.4,pointRadius:0,borderWidth:2},{label:'London',data:[880,870,862,858,855,852,848],borderColor:'#60a5fa',tension:.4,pointRadius:0,borderWidth:2},{label:'New York',data:[1180,1188,1195,1202,1210,1218,1228],borderColor:'#f472b6',tension:.4,pointRadius:0,borderWidth:2},{label:'Singapore',data:[1750,1765,1782,1800,1818,1832,1855],borderColor:'#4ade80',tension:.4,pointRadius:0,borderWidth:2}]},options:{responsive:true,plugins:{legend:{labels:{color:tc,font:{size:10},boxWidth:10}}},scales:{x:{ticks:{color:tc,font:{size:10}},grid:{color:gc}},y:{ticks:{color:tc,font:{size:10}},grid:{color:gc}}}}})
+}
+
+// ===== TABS =====
+function switchTab(name,btn){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('on'))
+  document.getElementById(`panel-${name}`).classList.add('on')
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('on'))
+  if(btn)btn.classList.add('on')
+  document.querySelectorAll('#mob-nav .tab').forEach(b=>{
+    const labels={chat:'Chat',search:'Search',compare:'Compare',analytics:'Analytics',crm:'CRM',agents:'Team',saved:'Saved'}
+    if(b.textContent.includes(labels[name]))b.classList.add('on')
+    else b.classList.remove('on')
+  })
+  // Check plan for CRM/Agents
+  if((name==='crm'||name==='agents')&&user?.plan!=='agency'){
+    alert('🔒 CRM & Team features are for Agency plan.\n\nIn this demo, login with demo@propintel.ai to access all features!')
+    switchTab('chat',document.querySelector('.tab'))
+    return
+  }
+  if(name==='analytics')buildCharts()
+}
+
+// ===== THEME =====
+function toggleTheme(){
+  isDark=!isDark
+  document.body.classList.toggle('light',!isDark)
+  document.getElementById('theme-btn').textContent=isDark?'☀️':'🌙'
+}
+
+// ===== MODAL =====
+function openModal(id){document.getElementById(id).classList.add('open')}
+function closeModal(id){document.getElementById(id).classList.remove('open')}
+</script>
+</body>
+</html>
